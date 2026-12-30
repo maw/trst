@@ -69,6 +69,13 @@ trst attempts to alleviate that pain through a variety of convenient features.
 
       echo 'world hello' | trst --debug 'h[ea]llo' world  'wow dude'
 
+* The `-w` or `--word-regexp` flag:
+
+  Match the entire pattern only when it has no letter, digit or underscore
+  immediately before or after it. This replaces the first and last "cat":
+
+      echo 'cat, cats bobcat cat' | trst -w cat dog
+
 * The `--ignore-case` flag:
 
   Match patterns regardless of case:
