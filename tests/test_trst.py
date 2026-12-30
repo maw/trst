@@ -102,6 +102,26 @@ class TestSpacesFlag:
         assert out == "hello-world\n"
 
 
+class TestWordRegexp:
+    def test_word_boundaries(self):
+        out, _, _ = run_trst("cat, cats cat_1 écat cat2 (cat) cat\n", ["-w", "cat", "dog"])
+        assert out == "dog, cats cat_1 écat cat2 (dog) dog\n"
+
+    def test_boundaries_apply_to_the_whole_expression(self):
+        out, _, _ = run_trst(
+            "Ab12 ab  34 cab56 ab78d\n", ["--word-regexp", "-is", "ab", r"\d+", r"\2-\1"]
+        )
+        assert out == "12-Ab 34-ab cab56 ab78d\n"
+
+    def test_literal_ending_in_punctuation(self):
+        out, _, _ = run_trst("C++ C++17\n", ["-Qw", "C++", "cpp"])
+        assert out == "cpp C++17\n"
+
+    def test_substrings_still_match_by_default(self):
+        out, _, _ = run_trst("cats\n", ["cat", "dog"])
+        assert out == "dogs\n"
+
+
 class TestIgnoreCase:
     def test_case_insensitive_match(self):
         out, _, _ = run_trst("Hello World\n", ["-i", "hello", "goodbye"])

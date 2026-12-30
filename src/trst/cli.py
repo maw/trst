@@ -49,6 +49,12 @@ def build_parser():
         help="Match case insensitively",
     )
     parser.add_argument(
+        "-w",
+        "--word-regexp",
+        action="store_true",
+        help="Match only when the entire pattern is surrounded by non-word characters or line ends",
+    )
+    parser.add_argument(
         "-s",
         "--spaces",
         dest="inject_spaces",
@@ -92,6 +98,9 @@ def main(argv=None):
         exprs = ["(" + re.escape(expr) + ")" for expr in args.expressions[:-1]]
     else:
         exprs = ["(" + maybe_escape(expr) + ")" for expr in args.expressions[:-1]]
+    if args.word_regexp:
+        exprs[0] = r"(?<!\w)" + exprs[0]
+        exprs[-1] += r"(?!\w)"
     log_debug(f"exprs: {exprs}")
 
     jchar = r"\s*" if args.inject_spaces else ""
